@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predict Performance — EduPredict</title>
+<meta name="description" content="EduPredict predicts a student's final exam score from attendance, previous score, weekly study hours, tutoring and access to resources, flags academic risk and suggests improvements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("ep_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));</script>
+</head>
+<body data-page="predict">
+
+  <div class="grid grid-3" style="align-items:start;">
+    <div class="grid-span-2">
+      <div class="card mb-16">
+        <div class="card-head"><h3>Student &amp; performance inputs</h3><span class="muted small">All fields required</span></div>
+        <form id="predictForm" novalidate>
+          <div class="form-group">
+            <label for="loadStudent">Load an existing student <span class="muted small">(optional)</span></label>
+            <select id="loadStudent"><option value="">Loading students…</option></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="studentName">Student name <span class="req">*</span></label><input type="text" id="studentName" required placeholder="e.g. Priya Mehta"><div class="field-error" id="err-studentName"></div></div>
+            <div class="form-group"><label for="rollNo">Roll number <span class="req">*</span></label><input type="text" id="rollNo" required placeholder="e.g. CS2431"><div class="field-error" id="err-rollNo"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="className">Class <span class="req">*</span></label><select id="className" required><option>Semester 3 - Section A</option><option>Semester 4 - Section B</option><option>Semester 5 - Section A</option><option>Semester 5 - Section C</option><option>Semester 6 - Section B</option></select><div class="field-error" id="err-className"></div></div>
+            <div class="form-group"><label for="subject">Subject <span class="req">*</span></label><select id="subject" required><option>Mathematics</option><option>Physics</option><option>Computer Science</option><option>English</option><option>Chemistry</option><option>Economics</option></select><div class="field-error" id="err-subject"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="attendance">Attendance % <span class="req">*</span></label><input type="number" id="attendance" required min="0" max="100" step="any" placeholder="0–100"><div class="field-error" id="err-attendance"></div></div>
+            <div class="form-group"><label for="previousScore">Previous exam score % <span class="req">*</span></label><input type="number" id="previousScore" required min="0" max="100" step="any" placeholder="0–100"><div class="field-error" id="err-previousScore"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="studyHours">Weekly study hours <span class="req">*</span></label><input type="number" id="studyHours" required min="0" max="80" step="any" placeholder="e.g. 15"><div class="field-error" id="err-studyHours"></div><div class="field-hint">Hours per week, outside class.</div></div>
+            <div class="form-group"><label for="tutoringSessions">Tutoring sessions per month <span class="req">*</span></label><input type="number" id="tutoringSessions" required min="0" max="30" step="1" placeholder="e.g. 2"><div class="field-error" id="err-tutoringSessions"></div></div>
+          </div>
+          <div class="form-group">
+            <label for="accessResources">Access to study resources <span class="req">*</span></label>
+            <select id="accessResources" required><option value="">Select level</option><option>Low</option><option>Medium</option><option>High</option></select>
+            <div class="field-error" id="err-accessResources"></div>
+            <div class="field-hint">Books, internet, library and other study materials available to the student.</div>
+          </div>
+          <div class="flex gap-12 mt-16">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict Performance</button>
+            <button type="button" id="resetFormBtn" class="btn btn-outline">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="whatIfCard" style="display:none;">
+        <div class="card-head"><h3><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> What-if simulator</h3><button type="button" class="btn btn-sm btn-outline" id="wiReset">Reset</button></div>
+        <p class="small muted mb-16">Change the factors a student can control and see how the trained model's prediction moves. Previous exam score stays fixed.</p>
+        <div class="wi-grid">
+          <div class="wi-field"><label for="wiAttendance">Attendance <b id="wiAttendanceVal"></b></label><input type="range" id="wiAttendance" min="0" max="100" step="1"></div>
+          <div class="wi-field"><label for="wiStudy">Weekly study hours <b id="wiStudyVal"></b></label><input type="range" id="wiStudy" min="0" max="45" step="1"></div>
+          <div class="wi-field"><label for="wiTutoring">Tutoring sessions / month <b id="wiTutoringVal"></b></label><input type="range" id="wiTutoring" min="0" max="12" step="1"></div>
+          <div class="wi-field"><label for="wiAccess">Access to resources</label><select id="wiAccess"><option>Low</option><option>Medium</option><option>High</option></select></div>
+        </div>
+        <div class="wi-result">
+          <div><div class="num" id="wiBaseScore">–</div><div class="small muted">Current prediction</div></div>
+          <div><div class="wi-change" id="wiChange">±0</div><div class="small muted">Change</div></div>
+          <div><div class="num" id="wiNewScore">–</div><div class="small muted">With changes</div></div>
+          <div><div id="wiRisk"></div><div class="small muted mt-8">New risk level</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card result-panel" id="resultPanel">
+        <div class="card-head"><h3>Prediction result</h3><span class="muted small">Trained model</span></div>
+        <p id="resStudentLine" class="small muted mb-16"></p>
+        <div id="confidenceBlock">
+          <div class="gauge-wrap" style="height:100px;overflow:hidden;position:relative;"><canvas id="gaugeChart"></canvas></div>
+          <div class="text-center" style="margin-top:-42px;">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--accent);" id="gaugeValue">0%</div>
+            <div class="small muted">Model confidence (heuristic)</div>
+          </div>
+          <div class="divider"></div>
+        </div>
+        <div class="grid grid-2" style="gap:14px;text-align:center;">
+          <div><div style="font-family:var(--font-display);font-size:30px;color:var(--primary);" id="resPredictedScore">–</div><div class="small muted">Predicted score (out of 100)</div></div>
+          <div><div style="font-family:var(--font-display);font-size:30px;color:var(--primary);" id="resGrade">–</div><div class="small muted">Expected grade</div></div>
+        </div>
+        <div class="text-center mt-16" id="resRiskBadge"></div>
+        <div class="divider"></div>
+        <h4 style="font-size:13.5px;margin-bottom:8px;">Recommendations (ranked by model gain)</h4>
+        <div id="suggestionList"></div>
+        <button class="btn btn-accent btn-block mt-16" id="saveHistoryBtn"><i class="fa-solid fa-floppy-disk"></i> Save to History</button>
+      </div>
+      <div class="card" id="placeholderPanel">
+        <div class="empty-state"><i class="fa-solid fa-bullseye"></i><p>Fill in the form and click <b>Predict Performance</b> to see the result here.</p></div>
+        <div class="small muted" style="line-height:1.6;">
+          <b>Risk levels</b><br>Excellent: 72+ · Good: 67–71 · Average: 63–66 · At Risk: below 63
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

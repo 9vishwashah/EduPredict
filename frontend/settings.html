@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — EduPredict</title>
+<meta name="description" content="EduPredict predicts a student's final exam score from attendance, previous score, weekly study hours, tutoring and access to resources, flags academic risk and suggests improvements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("ep_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));</script>
+</head>
+<body data-page="settings">
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="profile">Profile</button>
+    <button class="tab-btn" data-tab="preferences">Preferences</button>
+    <button class="tab-btn" data-tab="risk">Risk Levels</button>
+    <button class="tab-btn" data-tab="account">Account</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-profile">
+    <div class="card" style="max-width:640px;">
+      <div class="card-head"><h3>Profile information</h3><span class="small muted" id="memberSince"></span></div>
+      <form id="profileForm">
+        <div class="form-row">
+          <div class="form-group"><label for="setName">Full name</label><input type="text" id="setName" required></div>
+          <div class="form-group"><label for="setRole">Role / title</label><input type="text" id="setRole" maxlength="30"></div>
+        </div>
+        <div class="form-group"><label for="setEmail">Email address (used to log in)</label><input type="email" id="setEmail" required></div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-preferences">
+    <div class="card" style="max-width:640px;">
+      <div class="card-head"><h3>Display preferences</h3><span class="small muted">Saved in this browser</span></div>
+      <form id="prefsForm">
+        <div class="form-group">
+          <label for="setDefaultSubject">Default subject on the Predict and Add Student forms</label>
+          <select id="setDefaultSubject"><option>Mathematics</option><option>Physics</option><option>Computer Science</option><option>English</option><option>Chemistry</option><option>Economics</option></select>
+        </div>
+        <div class="switch-row"><div class="sr-text"><b>Show confidence gauge</b><span>Display the model's confidence on the Predict page</span></div><div class="switch" id="swConfidence" data-switch role="switch" tabindex="0"></div></div>
+        <div class="switch-row"><div class="sr-text"><b>Dark mode</b><span>Switch the colour theme (applies immediately)</span></div><div class="switch" id="swDark" data-switch role="switch" tabindex="0"></div></div>
+        <button type="submit" class="btn btn-primary btn-sm mt-16"><i class="fa-solid fa-floppy-disk"></i> Save Preferences</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-risk">
+    <div class="card" style="max-width:640px;">
+      <div class="card-head"><h3>Risk levels used by the model</h3></div>
+      <p class="small muted mb-16">Cut-offs are set from this dataset's score range (scores run about 55–100, median 67) so all four levels occur. The old "below 40" rule would never trigger, because no student in the data scores below 55. To change them, edit <code>RISK_BANDS</code> in <code>ml/predict.py</code>.</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Level</th><th>Predicted score</th></tr></thead><tbody id="riskBandRows"><tr><td colspan="2" class="small muted">Loading…</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-account">
+    <div class="grid grid-2" style="max-width:900px;align-items:start;">
+      <div class="card">
+        <div class="card-head"><h3>Change password</h3></div>
+        <form id="passwordForm">
+          <input type="text" autocomplete="username" style="display:none;" aria-hidden="true">
+          <div class="form-group"><label for="currentPassword">Current password</label><input type="password" id="currentPassword" autocomplete="current-password"></div>
+          <div class="form-group"><label for="newPassword">New password</label><input type="password" id="newPassword" autocomplete="new-password" placeholder="At least 6 characters"></div>
+          <div class="form-group"><label for="confirmPassword">Confirm new password</label><input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Re-enter new password"></div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Danger zone</h3></div>
+        <p class="small muted mb-16">Deleting your account removes your login from the database. Students and prediction history are shared class data and are kept.</p>
+        <button class="btn btn-danger" id="deleteAccountBtn"><i class="fa-solid fa-trash"></i> Delete Account</button>
+      </div>
+    </div>
+  </div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

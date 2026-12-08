@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — EduPredict</title>
+<meta name="description" content="EduPredict predicts a student's final exam score from attendance, previous score, weekly study hours, tutoring and access to resources, flags academic risk and suggests improvements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("ep_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));</script>
+</head>
+<body data-page="analytics">
+
+  <div class="card mb-16">
+    <div class="toolbar" style="margin-bottom:0;">
+      <select id="analyticsClass" aria-label="Class"><option value="">All classes</option></select>
+      <select id="analyticsSubject" aria-label="Subject"><option value="">All subjects</option></select>
+      <button class="btn btn-primary btn-sm" id="applyFiltersBtn"><i class="fa-solid fa-filter"></i> Apply Filters</button>
+      <button class="btn btn-outline btn-sm" id="resetFiltersBtn">Reset</button>
+      <span class="small muted" id="anFilterNote" style="margin-left:auto;"></span>
+    </div>
+  </div>
+
+  <div class="grid grid-4 mb-16">
+    <div class="card stat-card"><div class="stat-top"><div class="stat-icon icon-tint-primary"><i class="fa-solid fa-user-graduate"></i></div></div><div class="stat-value" id="anStudents">–</div><div class="stat-label">Students in view</div></div>
+    <div class="card stat-card"><div class="stat-top"><div class="stat-icon icon-tint-teal"><i class="fa-solid fa-chart-simple"></i></div></div><div class="stat-value" id="anAvg">–</div><div class="stat-label">Average predicted score</div></div>
+    <div class="card stat-card"><div class="stat-top"><div class="stat-icon icon-tint-danger"><i class="fa-solid fa-triangle-exclamation"></i></div></div><div class="stat-value" id="anAtRisk">–</div><div class="stat-label">Predicted At Risk</div></div>
+    <div class="card stat-card"><div class="stat-top"><div class="stat-icon icon-tint-accent"><i class="fa-solid fa-calendar-check"></i></div></div><div class="stat-value" id="anAttendance">–</div><div class="stat-label">Average attendance</div></div>
+  </div>
+
+  <div class="grid grid-3 mb-16" id="insightCards"></div>
+
+  <div class="grid grid-2 mb-16">
+    <div class="card">
+      <div class="card-head"><h3>Class-wise comparison</h3><span class="muted small">Average scores per class</span></div>
+      <div class="chart-box lg"><canvas id="classCompareChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Risk breakdown by class</h3><span class="muted small">Number of students</span></div>
+      <div class="chart-box lg"><canvas id="classRiskChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card-head"><h3>Class comparison table</h3></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Class</th><th>Students</th><th>Avg predicted</th><th>Avg attendance</th><th>Avg study hours</th><th>Risk counts</th><th>At risk</th></tr></thead>
+        <tbody id="classTableBody"><tr><td colspan="7" class="small muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-3 mb-16">
+    <div class="card">
+      <div class="card-head"><h3>Risk distribution</h3></div>
+      <div class="chart-box"><canvas id="riskDoughnut"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Subject-wise average</h3></div>
+      <div class="chart-box"><canvas id="subjectChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Predicted score spread</h3></div>
+      <div class="chart-box"><canvas id="histChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid grid-3 mb-16">
+    <div class="card">
+      <div class="card-head"><h3>Factor influence</h3><span class="muted small">Model feature importance</span></div>
+      <div class="chart-box"><canvas id="importanceChart"></canvas></div>
+    </div>
+    <div class="card grid-span-2">
+      <div class="card-head"><h3>What separates the risk groups</h3><span class="muted small">Average inputs per risk level</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Risk level</th><th>Students</th><th>Attendance</th><th>Study hours / week</th><th>Previous score</th><th>Tutoring / month</th><th>Low access</th></tr></thead>
+          <tbody id="factorBody"><tr><td colspan="7" class="small muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card-head"><h3>What the training data shows</h3><span class="muted small" id="dsNote"></span></div>
+    <div class="grid grid-3">
+      <div><h4 class="small" style="margin-bottom:6px;">By attendance</h4><div class="chart-box sm"><canvas id="dsAttendanceChart"></canvas></div></div>
+      <div><h4 class="small" style="margin-bottom:6px;">By weekly study hours</h4><div class="chart-box sm"><canvas id="dsStudyChart"></canvas></div></div>
+      <div><h4 class="small" style="margin-bottom:6px;">By access to resources &amp; tutoring</h4><div class="chart-box sm"><canvas id="dsAccessChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="recommendations">
+    <div class="card-head"><h3>Recommendations for students who need help</h3><button class="btn btn-sm btn-ghost" id="exportRecBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div>
+    <p class="small muted mb-16">At Risk and Average students, lowest first. Each action is scored by re-running the trained model with that one change; the last column applies all suggested changes together.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Class</th><th>Predicted now</th><th>Most effective action</th><th>With all changes</th></tr></thead>
+        <tbody id="recBody"><tr><td colspan="5" class="small muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

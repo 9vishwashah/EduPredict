@@ -1,0 +1,2 @@
+# Only needed if you use PostgreSQL (see database/README.md)
+psycopg2-binary

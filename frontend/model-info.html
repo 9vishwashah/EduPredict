@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Information — EduPredict</title>
+<meta name="description" content="EduPredict predicts a student's final exam score from attendance, previous score, weekly study hours, tutoring and access to resources, flags academic risk and suggests improvements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("ep_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));</script>
+</head>
+<body data-page="model-info">
+
+  <div class="grid grid-4 mb-16">
+    <div class="card stat-card"><div class="stat-icon icon-tint-primary"><i class="fa-solid fa-diagram-project"></i></div><div class="stat-value" style="font-size:18px;" id="miModel">Loading…</div><div class="stat-label">Selected model</div></div>
+    <div class="card stat-card"><div class="stat-icon icon-tint-success"><i class="fa-solid fa-bullseye"></i></div><div class="stat-value" id="miWithin3">–</div><div class="stat-label">Test predictions within ±3 marks</div></div>
+    <div class="card stat-card"><div class="stat-icon icon-tint-accent"><i class="fa-solid fa-database"></i></div><div class="stat-value" id="miRecords">–</div><div class="stat-label">Training records</div></div>
+    <div class="card stat-card"><div class="stat-icon icon-tint-teal"><i class="fa-solid fa-ruler-combined"></i></div><div class="stat-value" id="miMae">–</div><div class="stat-label">Average error (marks)</div></div>
+  </div>
+
+  <div class="grid grid-3 mb-16">
+    <div class="card grid-span-2">
+      <div class="card-head"><h3>Feature importance</h3><span class="muted small">Permutation importance on test data</span></div>
+      <div class="chart-box lg"><canvas id="featureImportanceChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Evaluation metrics</h3></div>
+      <div id="metricBars"></div>
+    </div>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card-head"><h3>Models compared</h3><span class="muted small">Lowest error is selected</span></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R² (test)</th><th>Within ±3 (test)</th><th>R² (5-fold)</th><th>Within ±3 (5-fold)</th></tr></thead>
+        <tbody id="miCompareBody"><tr><td colspan="7" class="small muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-3 mb-16">
+    <div class="card grid-span-2">
+      <div class="card-head"><h3>About the approach</h3></div>
+      <p class="small muted mb-16">A supervised regression model learns from past student records how attendance, previous score, weekly study hours, tutoring sessions and access to resources relate to the final exam score. Two models (Linear Regression and Random Forest) are trained on 80% of the data and compared on the remaining 20%; the one with the lower error is saved and used by the prediction API.</p>
+      <p class="small muted mb-16"><b>Why not the college result sheets?</b> They contained only exam marks (no attendance, study hours or other factors) for about 24 students per file, and internal marks did not predict exam marks. The public Kaggle dataset has all five factors for 6,606 students.</p>
+      <p class="small muted mb-16" id="miDataNote"></p>
+      <div class="grid grid-2" style="gap:10px;">
+        <div class="flex items-center gap-8 small"><i class="fa-solid fa-check icon-tint-success" style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;"></i> Checked with 5-fold cross-validation</div>
+        <div class="flex items-center gap-8 small"><i class="fa-solid fa-check icon-tint-success" style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;"></i> Input range checks on every field</div>
+        <div class="flex items-center gap-8 small"><i class="fa-solid fa-check icon-tint-success" style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;"></i> Two models compared on unseen data</div>
+        <div class="flex items-center gap-8 small"><i class="fa-solid fa-check icon-tint-success" style="width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;"></i> Train / test split 80% / 20%</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Model version</h3><span class="badge badge-success">Active</span></div>
+      <p class="small muted" id="miVersionText">Loading…</p>
+      <p class="small muted mt-8" id="miSplit"></p>
+      <div class="divider"></div>
+      <h4 class="small" style="margin-bottom:8px;">Risk levels (predicted score)</h4>
+      <div id="miRiskBands"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Dataset &amp; features used</h3></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Feature</th><th>Type</th><th>Range</th><th>Importance</th></tr></thead>
+        <tbody id="miFeatureRows"><tr><td colspan="4" class="small muted">Loading from the backend…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPredict — Predictive Analytics in Education</title>
+<meta name="description" content="EduPredict predicts a student's final exam score from attendance, previous score, weekly study hours, tutoring and access to resources, flags academic risk and suggests improvements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.setAttribute("data-theme", localStorage.getItem("ep_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));</script>
+</head>
+<body data-page="home">
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-eyebrow"><i class="fa-solid fa-graduation-cap"></i> Machine Learning Academic Project</span>
+        <h1>Predict exam performance <em>before</em> results happen.</h1>
+        <p class="lead">EduPredict uses a trained machine learning model to forecast a student's final exam score from attendance, previous exam score, weekly study hours, tutoring sessions and access to study resources — so teachers can step in early, not after report cards go out.</p>
+        <div class="hero-actions">
+          <a href="predict.html" class="btn btn-primary" data-auth-cta><i class="fa-solid fa-bullseye"></i> Try a Prediction</a>
+          <a href="dashboard.html" class="btn btn-outline" data-auth-cta><i class="fa-solid fa-gauge-high"></i> View Dashboard</a>
+        </div>
+      </div>
+      <div class="hero-figure">
+        <div class="hf-row">
+          <span class="hf-badge"><i class="fa-solid fa-bolt"></i> Live sample prediction</span>
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="hf-score" id="hfScore">–</div>
+        <div class="hf-sub" id="hfSub">Predicted exam score for a sample student: 85% attendance, previous score 75, 18 study hours/week, 2 tutoring sessions/month, high access to resources</div>
+        <div class="divider" style="background:rgba(255,255,255,.14);"></div>
+        <div class="flex justify-between small" style="color:#CFE0F1;gap:10px;flex-wrap:wrap;">
+          <span><i class="fa-solid fa-chart-simple"></i> <span id="hfConfidence">Confidence –</span></span>
+          <span><i class="fa-solid fa-award"></i> <span id="hfGrade">Grade –</span></span>
+          <span><i class="fa-solid fa-circle-check"></i> <span id="hfRisk">–</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-strip">
+    <div class="container grid grid-4">
+      <div><div class="num" data-counter="records">6,606</div><div class="lbl">Training records (Kaggle, synthetic)</div></div>
+      <div><div class="num" data-counter="within3">97.7%</div><div class="lbl">Test predictions within ±3 marks</div></div>
+      <div><div class="num js-counter" data-target="5">0</div><div class="lbl">Factors analysed</div></div>
+      <div><div class="num js-counter" data-target="4">0</div><div class="lbl">Risk levels</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>Everything a teacher needs to act early</h2>
+        <p>EduPredict turns academic data into clear, explainable predictions — not just a number, but what would change it.</p>
+      </div>
+      <div class="grid grid-4">
+        <div class="card card-hover feature-card"><div class="f-icon"><i class="fa-solid fa-bullseye"></i></div><h3>Instant prediction</h3><p>Enter five factors and the trained model returns a score, grade, risk level and confidence.</p></div>
+        <div class="card card-hover feature-card"><div class="f-icon"><i class="fa-solid fa-sliders"></i></div><h3>What-if simulator</h3><p>Move the sliders to see how more attendance or study time would change the predicted score.</p></div>
+        <div class="card card-hover feature-card"><div class="f-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Early risk flags</h3><p>Students likely to underperform are flagged, with model-calculated recommendations for each one.</p></div>
+        <div class="card card-hover feature-card"><div class="f-icon"><i class="fa-solid fa-chart-line"></i></div><h3>Class-wise analytics</h3><p>Compare classes and subjects, see risk breakdowns and what separates strong and weak students.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;" id="how">
+    <div class="container">
+      <div class="section-title">
+        <h2>How a prediction is made</h2>
+        <p>The website talks to a Flask backend that runs the trained model and stores students and predictions in a database.</p>
+      </div>
+      <div class="steps">
+        <div class="card step-card"><div class="step-num">01</div><h3>Enter student data</h3><p>Attendance %, previous exam score, weekly study hours, tutoring sessions per month and access to resources.</p></div>
+        <div class="card step-card"><div class="step-num">02</div><h3>The model predicts</h3><p>A Linear Regression model (chosen over Random Forest on unseen test data) calculates the expected exam score.</p></div>
+        <div class="card step-card"><div class="step-num">03</div><h3>Act on the result</h3><p>See the score, grade, risk level and ranked recommendations, then save it to the student's history.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="cta-band">
+        <div><h2>See it in action right now</h2><p>Log in with the demo account or create your own in seconds.</p></div>
+        <a href="predict.html" class="btn btn-accent" data-auth-cta>Start a Prediction <i class="fa-solid fa-arrow-right-long"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container flex justify-between" style="width:100%;flex-wrap:wrap;gap:8px;">
+      <span>© 2026 EduPredict · Predictive Analytics in Education (Academic Project)</span>
+      <span>Data: Kaggle "Student Performance Factors" (synthetic) · Flask · scikit-learn · SQLite</span>
+    </div>
+  </footer>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
